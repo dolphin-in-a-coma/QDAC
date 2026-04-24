@@ -143,7 +143,7 @@ def main(config: Config) -> None:
         # DOMINO config
         skill_type="categorical",
         num_skills=config.algo.num_skills,
-        descriptor_full_state=False,
+        descriptor_full_state=config.algo.descriptor_full_state,
 
         # Those values are taken from the DOMINO paper for DMControl environments
         optimality_ratio=config.algo.optimality_ratio,  # TO change!

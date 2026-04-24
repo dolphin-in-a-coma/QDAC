@@ -743,12 +743,9 @@ class DOMINO(SAC):
         )
 
         if self._config.descriptor_full_state:
-            state_desc = reshaped_transitions.obs[:, :-self._config.num_skills]
-            next_state_desc = reshaped_transitions.next_obs[
-                :, : -self._config.num_skills
-            ]
             reshaped_transitions = reshaped_transitions.replace(
-                state_desc=state_desc, next_state_desc=next_state_desc
+                state_desc=reshaped_transitions.obs,
+                next_state_desc=reshaped_transitions.next_obs,
             )
 
         return (
@@ -821,12 +818,9 @@ class DOMINO(SAC):
         )
 
         if self._config.descriptor_full_state:
-            state_desc = reshaped_transitions.obs[:, :-self._config.num_skills]
-            next_state_desc = reshaped_transitions.next_obs[
-                :, : -self._config.num_skills
-            ]
             reshaped_transitions = reshaped_transitions.replace(
-                state_desc=state_desc, next_state_desc=next_state_desc
+                state_desc=reshaped_transitions.obs,
+                next_state_desc=reshaped_transitions.next_obs,
             )
 
         diversity_rewards = self._compute_diversity_reward(
@@ -1005,6 +999,16 @@ class DOMINO(SAC):
             random_key,
             self._config.batch_size,
         )
+
+        # When diversity is measured over full state, the descriptor stored in
+        # the replay buffer (env-provided behavior descriptor) does not match
+        # the SF critic's feature dimension. Substitute the raw observation
+        # (mirrors the eval-path substitution done in eval_policy_fn).
+        if self._config.descriptor_full_state:
+            transitions_tree = transitions_tree.replace(
+                state_desc=transitions_tree.obs,
+                next_state_desc=transitions_tree.next_obs,
+            )
 
         # update params of networks in the training state
         new_training_state_tree, metrics = self._update_networks(
